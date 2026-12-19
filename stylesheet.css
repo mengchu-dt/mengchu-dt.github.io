@@ -52,7 +52,20 @@ a:focus-visible { outline: 2px solid var(--ml-link); outline-offset: 3px; }
 }
 
 /* Profile */
-.ml-intro { display: flow-root; }
+.ml-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(108px, 19cqw, 146px);
+  grid-template-areas:
+    "name photo"
+    "research photo"
+    "history history"
+    "links links";
+  column-gap: clamp(24px, 4.5cqw, 38px);
+  row-gap: 15px;
+  align-items: center;
+}
+
+.ml-identity { grid-area: name; }
 
 h1 {
   font: normal clamp(2.25rem, 6.8cqw, 3.25rem)/1.06 var(--ml-serif);
@@ -68,9 +81,8 @@ h1 {
 
 .ml-photo {
   display: block;
-  float: right;
-  width: clamp(86px, 18.5cqw, 142px);
-  margin: 5px 0 10px clamp(17px, 4.6cqw, 38px);
+  grid-area: photo;
+  width: 100%;
 }
 
 .ml-portrait {
@@ -81,11 +93,14 @@ h1 {
 }
 
 .ml-statement {
-  margin-top: 17px;
+  display: contents;
   font-size: 0.9375rem;
   line-height: 1.56;
   text-wrap: pretty;
 }
+
+.ml-statement p:first-child { grid-area: research; }
+.ml-statement p + p { grid-area: history; }
 
 strong, b {
   color: var(--ml-ink);
@@ -94,19 +109,14 @@ strong, b {
 
 a strong { color: inherit; }
 
-.ml-statement p + p {
-  clear: both;
-  margin-top: 14px;
-}
-
 nav {
+  grid-area: links;
   display: flex;
   gap: 6px 21px;
   flex-wrap: wrap;
   align-items: center;
   font-size: 0.875rem;
   font-weight: 500;
-  margin-top: 15px;
 }
 
 /* Sections and publications */
@@ -221,15 +231,31 @@ footer {
 @container (max-width: 560px) {
   .ml-page { padding-top: 22px; }
 
-  .ml-photo {
-    width: clamp(76px, 21cqw, 104px);
-    margin-top: 3px;
-    margin-left: 16px;
+  .ml-intro {
+    grid-template-columns: clamp(92px, 28.5cqw, 130px) minmax(0, 1fr);
+    grid-template-areas:
+      "photo name"
+      "research research"
+      "history history"
+      "links links";
+    column-gap: clamp(14px, 4.6cqw, 22px);
   }
 
-  .ml-identity p { font-size: 0.8125rem; }
+  .ml-portrait {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: 9px;
+  }
 
-  .ml-statement { margin-top: 14px; }
+  .ml-identity h1 {
+    font-size: clamp(1.8125rem, 8.6cqw, 2.55rem);
+    margin-bottom: 8px;
+  }
+
+  .ml-identity p { font-size: clamp(0.8125rem, 3.55cqw, 0.925rem); }
+  .ml-position { display: block; color: var(--ml-ink); }
+  .ml-comma { display: none; }
 
   nav {
     display: grid;
@@ -242,7 +268,7 @@ footer {
 
   section { margin-top: 26px; }
 
-  h1 { font-size: clamp(1.875rem, 9cqw, 2.5625rem); }
+  article h3, article p:last-child { text-wrap: balance; }
 
   .ml-teaching {
     grid-template-columns: 1fr;
@@ -257,11 +283,6 @@ footer {
     grid-template-columns: 1fr auto;
     font-size: 0.75rem;
   }
-
-  .ml-photo {
-    width: 68px;
-    margin-left: 10px;
-  }
 }
 
 @media (pointer: coarse) {
@@ -272,9 +293,16 @@ footer {
     gap: 4px;
   }
 
-  h3 a {
-    display: flex;
-    align-items: center;
+  /* Extend the tap target into the padding without moving the byline. */
+  article h3 a {
+    display: block;
+    position: relative;
+  }
+
+  article h3 a::after {
+    content: "";
+    position: absolute;
+    inset: -13px 0 -3px;
     min-height: 44px;
   }
 }
